@@ -10,10 +10,29 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $pdo = connect_to_db();
 
-$sql = 'SELECT * FROM salon_profiles
-        WHERE user_id = :user_id
-        AND deleted_at IS NULL
-        ORDER BY id DESC';
+$sql = 'SELECT sp.*, p.name AS prefecture_name, g.name AS gender_name,et.name AS employment_type_name,
+GROUP_CONCAT(DISTINCT mi.name ORDER BY mi.id SEPARATOR " / ") AS menu_items_names,
+GROUP_CONCAT(DISTINCT mf.name ORDER BY mf.id SEPARATOR " / ") AS manufacturer_names
+FROM salon_profiles sp
+LEFT JOIN prefectures p
+  ON sp.prefecture_id = p.id
+LEFT JOIN genders g
+  ON sp.gender_id = g.id
+LEFT JOIN salon_profile_menu_items spmi
+  ON sp.id = spmi.salon_profile_id
+LEFT JOIN menu_items mi
+  ON spmi.menu_item_id = mi.id
+LEFT JOIN salon_profile_manufacturers spm
+  ON sp.id = spm.salon_profile_id
+LEFT JOIN manufacturers mf
+  ON mf.id = spm.manufacturer_id
+LEFT JOIN employment_types et
+  ON sp.employment_type_id = et.id
+WHERE sp.user_id = :user_id
+  AND sp.deleted_at IS NULL
+GROUP BY sp.id
+ORDER BY sp.id DESC
+';
 
 $stmt = $pdo->prepare($sql);
 $stmt->bindValue(':user_id', $user_id, PDO::PARAM_INT);
@@ -43,8 +62,30 @@ foreach ($result as $record) {
   $salon_name = htmlspecialchars($record['salon_name'] ?? '', ENT_QUOTES, 'UTF-8');
   $address    = htmlspecialchars($record['address'] ?? '', ENT_QUOTES, 'UTF-8');
   $birthdate  = htmlspecialchars($record['birthdate'] ?? '', ENT_QUOTES, 'UTF-8');
+  $age = '';
+  if (!empty($record['birthdate'])) {
+    $birth = new DateTime($record['birthdate']);
+    $today = new DateTime('today');
+    $age = $birth->diff($today)->y;
+  }
+  $career = '未設定';
+  if (!empty($record['debut_date'])) {
+    $start = new DateTime($record['debut_date']);
+    $today = new DateTime('today');
+    $diff  = $start->diff($today);
+  // 例）12年3ヶ月
+  $career = $diff->y . '年' . $diff->m . 'ヶ月';
+  }
   $strength   = nl2br(htmlspecialchars($record['strength'] ?? '', ENT_QUOTES, 'UTF-8'));
   $message    = nl2br(htmlspecialchars($record['message'] ?? '', ENT_QUOTES, 'UTF-8'));
+  $prefecture = htmlspecialchars($record['prefecture_name'] ?? '未設定', ENT_QUOTES, 'UTF-8');
+  $gender = htmlspecialchars($record['gender_name'] ?? '未設定', ENT_QUOTES, 'UTF-8');
+  $menu_names = htmlspecialchars($record['menu_items_names'] ?? '未設定', ENT_QUOTES, 'UTF-8');
+  $manufacturers = htmlspecialchars($record['manufacturer_names'] ?? '未設定', ENT_QUOTES, 'UTF-8');
+  $school = htmlspecialchars($record['school_name'] ?? '未設定', ENT_QUOTES, 'UTF-8');
+  $employment_type = htmlspecialchars($record['employment_type_name'] ?? '未設定',ENT_QUOTES,'UTF-8');
+  $concurrent = $record['concurrent_slots'];$concurrent_view = $concurrent ? "{$concurrent}枠" : "未設定";
+
 
 
 
@@ -63,12 +104,15 @@ foreach ($result as $record) {
         <div class='item-actions'>
           <a class='btn ghost' href='edit.php?id={$id}'>編集</a>
           <a class='btn danger' href='delete.php?id={$id}'>削除</a>
+          
         </div>
       </header>
 
       <div class='item-body'>
         <div class='grid2'>
           <div class='kv'><span>サロン住所</span><p>{$address}</p></div>
+
+          <div class='kv'><span>都道府県</span><p>{$prefecture}</p></div>
 
           <div class='kv'><span>サロンHP・HOT PEPPER Beauty</span>
             <p>" . ($website !== '' ? "<a href='{$website}' target='_blank' rel='noopener noreferrer'>{$website}</a>" : "<span class='muted'>未入力</span>") . "</p>
@@ -77,6 +121,19 @@ foreach ($result as $record) {
           <div class='kv'><span>instagramアカウント名</span>
             <p>" . ($instagram !== '' ? "<a href='{$instagram}' target='_blank' rel='noopener noreferrer'>{$instagram}</a>" : "<span class='muted'>未入力</span>") . "</p>
           </div>
+
+          <div class='kv'><span>年齢</span><p>{$age}歳</p></div>
+
+          <div class='kv'><span>性別</span><p>{$gender}</p></div>
+
+          <div class='kv'><span>出身美容専門学校</span><p>{$school}</p></div>
+
+          <div class='kv'><span>美容師歴</span><p>{$career}</p></div>
+
+          <div class='kv'><span>現在勤務しているサロンへの入社形態</span><p>{$employment_type}</p></div>
+
+          <div class='kv'><span>枠数</span><p>{$concurrent_view}</p></div>
+
         </div>
 
         <div class='sales'>
@@ -95,6 +152,17 @@ foreach ($result as $record) {
           <h3>他の美容師に伝えられること</h3>
           <p>{$message}</p>
         </div>
+
+        <div class='textblock'>
+        <h3>対応できる項目</h3>
+        <p>{$menu_names}</p>
+        </div>
+
+        <div class='textblock'>
+        <h3>取り扱いメーカー</h3>
+        <p>{$manufacturers}</p>
+        </div>
+
       </div>
     </article>
   ";
@@ -118,7 +186,7 @@ foreach ($result as $record) {
         <p class="subtitle"><?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?> さんの登録一覧</p>
 
         <div class="top-links">
-          <a class="btn" href="input.php">登録フォームへ戻る</a>
+          <a class="btn" href="total_list.php">管理者のみ閲覧可能</a>
           <a class="btn ghost" href="logout.php">Logout</a>
         </div>
       </div>

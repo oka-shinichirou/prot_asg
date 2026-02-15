@@ -1,86 +1,96 @@
+/* =========================
+  Discover new talent - read.css
+  total_list.css と同じ配色に統一（ダーク + 白ボタン）
+  EC-like grid cards
+========================= */
+
 /* ===== base ===== */
 * { box-sizing: border-box; }
 
-body {
-  margin: 0;
-  font-family: "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-  background: #0b0c0f;
-  color: #eaeaea;
+:root{
+  /* total_list.css と同一トーン */
+  --bg: #0b0c0f;
+  --panel: rgba(25,25,25,.9);
+  --panel2: rgba(0,0,0,.35);
+  --border: rgba(255,255,255,.08);
+  --border2: rgba(255,255,255,.12);
+  --text: #eaeaea;
+  --muted: rgba(255,255,255,.7);
+  --muted2: rgba(255,255,255,.6);
+  --shadow: 0 18px 60px rgba(0,0,0,.55);
+  --shadow2: 0 14px 32px rgba(0,0,0,.4);
+  --radius: 22px;
+
+  /* accent */
+  --danger: #ff6b6b;
 }
 
-a { color: inherit; }
+body{
+  margin:0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+
+a{ color: inherit; }
 
 /* ===== layout ===== */
-.page{
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 28px 16px;
-}
+.page{ padding: 22px 14px 34px; }
 
 .card{
-  width: min(980px, 100%);
-  background: rgba(25, 25, 25, 0.9);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 22px;
-  box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 18px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
   overflow: hidden;
-}
-
-/* ===== hero image ===== */
-.hero{
-  background: #111;
-  padding: 18px;
-  display: grid;
-  place-items: center;
-}
-
-.hero-img{
-  width: 100%;
-  max-width: 720px;
-  height: auto;
-  border-radius: 14px;
-  display: block;
 }
 
 /* ===== header ===== */
 .head{
-  padding: 18px 22px 10px;
+  display:grid;
+  gap:10px;
+  margin-bottom: 14px;
   text-align: center;
 }
-
 .title{
-  margin: 6px 0 4px;
-  font-size: 34px;
+  margin:0;
+  font-size: 22px;
+  letter-spacing: .04em;
   font-weight: 800;
-  letter-spacing: 0.02em;
 }
-
 .subtitle{
-  margin: 0 0 14px;
-  color: rgba(255,255,255,0.7);
+  margin:0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* ===== buttons ===== */
 .top-links{
-  display: flex;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 .btn{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
   padding: 10px 14px;
   border-radius: 12px;
-  text-decoration: none;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid var(--border2);
   background: #ffffff;
   color: #111;
+  text-decoration: none;
+  font-size: 13px;
   font-weight: 700;
 }
+.btn:hover{ filter: brightness(0.96); }
+.btn:active{ transform: translateY(0); }
 
 .btn.ghost{
   background: transparent;
@@ -89,148 +99,191 @@ a { color: inherit; }
 
 .btn.danger{
   background: transparent;
-  color: #ff6b6b;
-  border-color: rgba(255,107,107,0.35);
+  color: var(--danger);
+  border-color: rgba(255,107,107,.35);
+}
+.btn.danger:hover{
+  background: rgba(255,107,107,.08);
 }
 
-/* ===== list ===== */
+/* ===== list (EC grid) ===== */
 .list{
-  padding: 18px 18px 24px;
-  display: grid;
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 14px;
-}
-
-.empty{
-  margin: 10px 0 0;
-  text-align: center;
-  color: rgba(255,255,255,0.65);
+  align-items:start;
 }
 
 /* ===== item card ===== */
 .item{
-  background: rgba(0,0,0,0.35);
-  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 18px;
-  overflow: hidden;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,.35);
+  overflow:hidden;
+  box-shadow: var(--shadow2);
+}
+.item:hover{
+  border-color: rgba(255,255,255,.12);
 }
 
+/* ===== item header ===== */
 .item-head{
-  padding: 14px 14px 10px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 12px 12px 10px;
+  display:grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items:start;
+  border-bottom: 1px solid rgba(255,255,255,.08);
 }
 
+.item-title{ display:grid; gap:4px; min-width:0; }
 .item-title h2{
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
+  margin:0;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 .muted{
-  margin: 6px 0 0;
-  color: rgba(255,255,255,0.6);
-  font-size: 13px;
+  margin:0;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .item-actions{
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
 }
-
-.item-body{
-  padding: 14px;
-}
-
-/* 2-column info */
-.grid2{
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 14px;
-}
-
-.kv{
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
-}
-
-.kv span{
-  display: block;
+.item-actions .btn{
+  padding: 7px 10px;
   font-size: 12px;
-  color: rgba(255,255,255,0.65);
-  margin-bottom: 6px;
+  border-radius: 11px;
 }
 
-.kv p{
-  margin: 0;
-  font-size: 14px;
-  word-break: break-all;
-}
-
-.kv a{
-  color: #c7d2fe;
-  text-decoration: underline;
-}
-
-/* sales chips */
-.sales{
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+/* ===== item body ===== */
+.item-body{
+  padding: 10px 12px 12px;
+  display:grid;
   gap: 10px;
 }
 
+/* ===== kv (spec table) ===== */
+.grid2{
+  display:grid;
+  grid-template-columns: 1fr; /* カード幅が狭くても崩れない */
+  gap: 4px;                  /* 縦幅を詰める */
+}
+
+.kv{
+  display:grid;
+  grid-template-columns: 132px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.kv span{
+  font-size: 11px;
+  color: var(--muted2);
+  line-height: 1.25;
+}
+
+.kv p{
+  margin:0;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.kv a{
+  color: #c7d2fe;            /* total_list.css のリンクトーン */
+  text-decoration: underline;
+  font-weight: 900;
+  word-break: break-all;
+}
+
+/* ===== sales (chips) ===== */
+.sales{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .chip{
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
-  text-align: center;
-}
-
-.chip span{
-  display: block;
-  font-size: 12px;
-  color: rgba(255,255,255,0.65);
-}
-
-.chip strong{
-  display: block;
-  margin-top: 6px;
-  font-size: 16px;
-}
-
-/* text blocks */
-.textblock{
-  margin-top: 12px;
-  padding: 12px;
+  border: 1px solid rgba(255,255,255,.06);
+  background: rgba(255,255,255,.04); /* total寄せ */
   border-radius: 14px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
+  padding: 8px 10px;
+}
+.chip span{
+  display:block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.chip strong{
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+
+/* ===== text blocks (strength/message) ===== */
+.textblock-wrap{
+  display:grid;
+  gap:10px;
+}
+
+.textblock{
+  border: 1px solid rgba(255,255,255,.06);
+  background: rgba(255,255,255,.03); /* total寄せ */
+  border-radius: 14px;
+  padding: 10px;
 }
 
 .textblock h3{
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: rgba(255,255,255,0.78);
+  margin:0 0 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: rgba(255,255,255,.78);
 }
-
 .textblock p{
-  margin: 0;
-  color: rgba(255,255,255,0.9);
-  line-height: 1.6;
+  margin:0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(255,255,255,.90);
+
+  /* 一覧では省略 */
+  display:-webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow:hidden;
 }
 
 /* ===== responsive ===== */
-@media (max-width: 720px){
-  .grid2{ grid-template-columns: 1fr; }
-  .sales{ grid-template-columns: repeat(2, 1fr); }
-  .title{ font-size: 28px; }
+@media (min-width: 960px){
+  /* 文章系だけ横2列（スペックは崩れるので1列固定） */
+  .textblock-wrap{
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px){
+  .page{ padding: 18px 10px 26px; }
+  .card{ padding: 14px 12px; }
+  .list{ grid-template-columns: 1fr; }
+  .kv{ grid-template-columns: 1fr; gap:6px; }
+  .item-actions .btn{ padding: 7px 9px; font-size: 12px; }
 }
 
 

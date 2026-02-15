@@ -10,48 +10,36 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 
-
-// if (
-//   !isset($_POST['salon_name']) || $_POST['salon_name'] === '' ||
-//   !isset($_POST['prefectures']) || $_POST['prefectures'] === '' ||
-//   !isset($_POST['address']) || $_POST['address'] === '' ||
-//   !isset($_POST['website']) || $_POST['website'] === '' ||
-//   !isset($_POST['instagram']) || $_POST['instagram'] === '' ||
-//   !isset($_POST['birthdate']) || $_POST['birthdate'] === '' ||
-//   !isset($_POST['genders']) || $_POST['genders'] === '' ||
-//   !isset($_POST['total_sales']) || $_POST['total_sales'] === '' ||
-//   !isset($_POST['technical_sales']) || $_POST['technical_sales'] === '' ||
-//   !isset($_POST['retail_sales']) || $_POST['retail_sales'] === '' ||
-//   !isset($_POST['guarantee']) || $_POST['guarantee'] === '' ||
-//   !isset($_POST['strength']) || $_POST['strength'] === '' ||
-//   !isset($_POST['message']) || $_POST['message'] === '' ||
-//   !isset($_POST['menu_items']) || $_POST['menu_items'] === ''
-// ) {
-//   echo json_encode(["error_msg" => "no input"]);
-//   exit();
-// }
-
-
 $salon_name = $_POST['salon_name'];
-$prefecture_id = (int)$_POST['prefectures'];
 $address = $_POST['address'];
 $website = $_POST['website'];
 $instagram = $_POST['instagram'];
 $birthdate = $_POST['birthdate'];
-$gender_id = (int)$_POST['genders'];
+$gender_id = (int)($_POST['gender_id'] ?? 0);
 $total_sales = (int)$_POST['total_sales'];
 $technical_sales = (int)$_POST['technical_sales'];
 $retail_sales = (int)$_POST['retail_sales'];
 $guarantee = (int)$_POST['guarantee'];
 $strength = $_POST['strength'];
 $message = $_POST['message'];
-$menu_items = $_POST['menu_items'];
+$menu_items = $_POST['menu_items'] ?? [];
+$prefecture_id = (int)($_POST['prefecture_id'] ?? 0);
+$manufacturers = $_POST['manufacturers'] ?? [];
+$school_name = $_POST['school_name'] ?? '';
+$debut_date = $_POST['debut_date'] ?? null;
 
-
+if (!empty($debut_date)) {
+  $debut_date = $debut_date . '-01'; // YYYY-MM → YYYY-MM-01
+} else {
+  $debut_date = null;
+}
+$concurrent_slots = isset($_POST['concurrent_slots']) && $_POST['concurrent_slots'] !== ''
+  ? (int)$_POST['concurrent_slots']
+  : null;
 
 $pdo = connect_to_db();
 
-$sql ='INSERT INTO salon_profiles (user_id, salon_name, prefecture_id, address, website, instagram, birthdate, gender_id, total_sales, technical_sales, retail_sales, guarantee, strength, message, created_at, updated_at, deleted_at ) VALUES (:user_id, :salon_name, :prefecture_id, :address, :website, :instagram, :birthdate, :gender_id, :total_sales, :technical_sales, :retail_sales, :guarantee, :strength, :message,  NOW(), NOW(), NULL )';
+$sql ='INSERT INTO salon_profiles (user_id, salon_name, prefecture_id, address, website, instagram, birthdate, gender_id, employment_type_id, debut_date, school_name, total_sales, technical_sales, retail_sales, guarantee, concurrent_slots, strength, message, created_at, updated_at, deleted_at ) VALUES (:user_id, :salon_name, :prefecture_id, :address, :website, :instagram, :birthdate, :gender_id, :employment_type_id, :debut_date, :school_name, :total_sales, :technical_sales, :retail_sales, :guarantee, :concurrent_slots, :strength, :message,  NOW(), NOW(), NULL )';
 
 $stmt = $pdo->prepare($sql);
 $stmt->bindValue(':user_id', $user_id, PDO::PARAM_INT);
@@ -68,7 +56,12 @@ $stmt->bindValue(':retail_sales', $retail_sales, PDO::PARAM_INT);
 $stmt->bindValue(':guarantee', $guarantee, PDO::PARAM_INT);
 $stmt->bindValue(':strength', $strength, PDO::PARAM_STR);
 $stmt->bindValue(':message', $message, PDO::PARAM_STR);
-
+$stmt->bindValue(':school_name', $school_name, PDO::PARAM_STR);
+$employment_type_id = (int)($_POST['employment_type_id'] ?? 0);
+$stmt->bindValue(':employment_type_id', $employment_type_id, PDO::PARAM_INT);
+$stmt->bindValue(':debut_date', $debut_date, PDO::PARAM_STR);
+$stmt->bindValue(':debut_date', $debut_date, PDO::PARAM_STR);
+$stmt->bindValue(':concurrent_slots',$concurrent_slots,$concurrent_slots === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
 
 try {
   $stmt->execute();
@@ -88,5 +81,18 @@ foreach ($menu_items as $menu_item_id) {
   $stmt2->execute();
 }
 
-header("Location:input.php");
+$sql3 = 'INSERT INTO salon_profile_manufacturers
+         (salon_profile_id, manufacturer_id)
+         VALUES (:salon_profile_id, :manufacturer_id)';
+
+$stmt3 = $pdo->prepare($sql3);
+
+foreach ($manufacturers as $manufacturer_id) {
+  $stmt3->bindValue(':salon_profile_id', $salon_profile_id, PDO::PARAM_INT);
+  $stmt3->bindValue(':manufacturer_id', (int)$manufacturer_id, PDO::PARAM_INT);
+  $stmt3->execute();
+}
+
+
+header("Location:read.php");
 exit();

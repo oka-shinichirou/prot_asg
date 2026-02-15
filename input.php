@@ -49,17 +49,15 @@ check_session_id();
           <!-- 2. 都道府県 -->
           <div class="row">
             <label>2. 都道府県 <span class="req">必須</span></label>
-            <select name="prefectures" required>
+            <select name="prefecture_id" required>
               <option value="" selected disabled>選択してください</option>
-              <option>北海道</option><option>青森県</option><option>岩手県</option><option>宮城県</option><option>秋田県</option><option>山形県</option><option>福島県</option>
-              <option>茨城県</option><option>栃木県</option><option>群馬県</option><option>埼玉県</option><option>千葉県</option><option>東京都</option><option>神奈川県</option>
-              <option>新潟県</option><option>富山県</option><option>石川県</option><option>福井県</option><option>山梨県</option><option>長野県</option>
-              <option>岐阜県</option><option>静岡県</option><option>愛知県</option><option>三重県</option>
-              <option>滋賀県</option><option>京都府</option><option>大阪府</option><option>兵庫県</option><option>奈良県</option><option>和歌山県</option>
-              <option>鳥取県</option><option>島根県</option><option>岡山県</option><option>広島県</option><option>山口県</option>
-              <option>徳島県</option><option>香川県</option><option>愛媛県</option><option>高知県</option>
-              <option>福岡県</option><option>佐賀県</option><option>長崎県</option><option>熊本県</option><option>大分県</option><option>宮崎県</option><option>鹿児島県</option>
-              <option>沖縄県</option>
+              <option value="1">北海道</option><option value="2">青森県</option><option value="3">岩手県</option><option value="4">宮城県</option><option value="5">秋田県</option><option value="6">山形県</option><option value="7">福島県</option>
+              <option value="8">茨城県</option><option value="9">栃木県</option><option value="10">群馬県</option><option value="11">埼玉県</option><option value="12">千葉県</option><option value="13">東京都</option><option value="14">神奈川県</option>
+              <option value="15">新潟県</option><option value="16">富山県</option><option value="17">石川県</option><option value="18">福井県</option><option value="19">山梨県</option><option value="20">長野県</option><option value="21">岐阜県</option>
+              <option value="22">静岡県</option><option value="23">愛知県</option><option value="24">三重県</option><option value="25">滋賀県</option><option value="26">京都府</option><option value="27">大阪府</option><option value="28">兵庫県</option>
+              <option value="29">奈良県</option><option value="30">和歌山県</option><option value="31">鳥取県</option><option value="32">島根県</option><option value="33">岡山県</option><option value="34">広島県</option><option value="35">山口県</option>
+              <option value="36">徳島県</option><option value="37">香川県</option><option value="38">愛媛県</option><option value="39">高知県</option><option value="40">福岡県</option><option value="41">佐賀県</option><option value="42">長崎県</option>
+              <option value="43">熊本県</option><option value="44">大分県</option><option value="45">宮崎県</option><option value="46">鹿児島県</option><option value="47">沖縄県</option>
             </select>
           </div>
 
@@ -87,27 +85,53 @@ check_session_id();
             <input type="date" name="birthdate" required>
           </div>
 
-          <!-- 7.性別 -->
+          <!-- 7. 性別 -->
           <div class="row">
             <label>7. 性別 <span class="req">必須</span></label>
+            <select name="gender_id" required>
+              <option value="" selected disabled>選択してください</option>
+              <option value="1">男性</option>
+              <option value="2">女性</option>
+              <option value="3">どちらでもない / 回答しない</option>
+            </select>
+          </div>  
 
-          <div class="radios">
-            <label class="radio">
-             <input type="radio" name="genders" value="男" required>
-             男
-            </label>
-
-            <label class="radio">
-             <input type="radio" name="genders" value="女">
-             女
-            </label>
-
-            <label class="radio">
-             <input type="radio" name="genders" value="どちらでもない / 回答しない">
-             どちらでもない / 回答しない
-            </label>
+          <!-- 出身専門学校 -->
+          <div class="row">
+            <label>出身専門学校 又は高等科<span class="req">必須</span></label>
+            <input type="text" name="school_name" placeholder="例）DALIA美容専門学校">
           </div>
+
+          <div class="row">
+          <label>美容師歴（開始年月）<span class="req">必須</span></label>
+            <input type="month" name="debut_date">
+            <p class="subnote">※ 美容師として働き始めた年月（例：2020年4月）</p>
           </div>
+
+
+          <!-- 現在勤務しているサロンへの入社形態 -->
+          <div class="row">
+            <label>現在勤務しているサロンへの入社形態 <span class="req">必須</span></label>
+            <select name="employment_type_id" required>
+              <option value="" selected disabled>選択してください</option>
+              <option value="1">新卒入社</option>
+              <option value="2">中途入社</option>
+            </select>
+          </div>
+
+          <!-- 同時枠数 -->
+          <div class="row">
+            <label>同時枠数<span class="req">必須</span></label>
+          <select name="concurrent_slots">
+            <option value="" selected>選択してください</option>
+            <option value="1">1枠</option>
+            <option value="2">2枠</option>
+            <option value="3">3枠</option>
+            <option value="4">4枠</option>
+            <option value="5">5枠</option>
+          </select>
+          </div>
+
 
           <!-- 8. 過去最高売上/万円 -->
           <div class="row">
@@ -167,7 +191,7 @@ check_session_id();
               <label class="check"><input type="checkbox" name="menu_items[]" value="2"> カラー</label>
               <label class="check"><input type="checkbox" name="menu_items[]" value="3"> パーマ</label>
               <label class="check"><input type="checkbox" name="menu_items[]" value="4"> ストレート/縮毛矯正</label>
-              <label class="check"><input type="checkbox" name="menu_items[]" value="5"> 髪質改善</label>
+              <label class="check"><input type="checkbox" name="menu_items[]" value="5"> ヘアアレンジ</label>
               <label class="check"><input type="checkbox" name="menu_items[]" value="6"> トリートメント</label>
               <label class="check"><input type="checkbox" name="menu_items[]" value="7"> フィニッシング</label>
               <label class="check"><input type="checkbox" name="menu_items[]" value="8"> クリエイション</label>
@@ -176,9 +200,33 @@ check_session_id();
               <label class="check"><input type="checkbox" name="menu_items[]" value="11"> 撮影</label>
               <label class="check"><input type="checkbox" name="menu_items[]" value="12"> 集客/SNS</label>
             </div>
-
             <p class="subnote">※ 複数選択できます（例：カット＋カラー＋集客）</p>
           </div>
+
+          <!-- 15. 取り扱いメーカー -->
+          <div class="row span2">
+            <label>15. 取り扱いメーカー（複数選択可）</label>
+
+            <div class="checks">
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="1"> アリミノ</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="2"> b-ex</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="3"> deartech</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="4"> デミ</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="5"> フィヨーレ</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="6"> hoyu</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="7"> ルベル</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="8"> ロレアル</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="9"> ミルボン</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="10"> 中野製薬</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="11"> ナプラ</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="12"> シュワルツコフ</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="13"> 資生堂</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="14"> タマリス</label>
+              <label class="check"><input type="checkbox" name="manufacturers[]" value="15"> ウエラ</label>
+            </div>
+            <p class="subnote">※ 複数選択できます（例：ミルボン＋アリミノ＋b-ex）</p>
+          </div>
+
 
         </div>
 

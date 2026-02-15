@@ -54,7 +54,6 @@
 session_start();
 include('functions.php');
 
-// POSTチェック（ここはOK）
 if (
   !isset($_POST['username']) || $_POST['username'] === '' ||
   !isset($_POST['password']) || $_POST['password'] === ''
@@ -67,27 +66,31 @@ $password = $_POST['password'];
 
 $pdo = connect_to_db();
 
-// 🔴 まずは「平文password」で一致確認（今はこれでOK）
+// username だけで取得
 $sql = 'SELECT * FROM login_table
         WHERE username = :username
-        AND password = :password
         AND deleted_at IS NULL';
 
 $stmt = $pdo->prepare($sql);
 $stmt->bindValue(':username', $username, PDO::PARAM_STR);
-$stmt->bindValue(':password', $password, PDO::PARAM_STR);
 $stmt->execute();
 
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+// ユーザーが存在しない
 if (!$user) {
-  exit('ログイン失敗');
+  exit('ログイン失敗（ユーザーなし）');
 }
 
-// ✅ ここで必ず user_id を入れる
+if (!password_verify($password, $user['password'])) {
+  exit('ログイン失敗（パスワード違い）');
+}
+
+// ログイン成功
 $_SESSION['session_id'] = session_id();
 $_SESSION['user_id']    = $user['id'];
 $_SESSION['username']   = $user['username'];
 
 header('Location: input.php');
 exit();
+
