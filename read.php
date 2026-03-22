@@ -51,14 +51,20 @@ foreach ($result as $record) {
   $id = (int)$record['id'];
 
   // 数字を見やすく
+  // ギネス売上更新年月（DATE: YYYY-MM-DD → 表示: YYYY年MM月）
+  $guinness_updated_view = '未設定';
+  if (!empty($record['guinness_updated_at'])) {
+    $d = new DateTime($record['guinness_updated_at']);
+    $guinness_updated_view = $d->format('Y年m月');
+  }
   $total = number_format((int)$record['total_sales']);
   $tech  = number_format((int)$record['technical_sales']);
   $ret   = number_format((int)$record['retail_sales']);
-  $gua   = number_format((int)$record['guarantee']);
 
   // URLっぽいならリンクに（空も考慮）
   $website = htmlspecialchars($record['website'] ?? '', ENT_QUOTES, 'UTF-8');
-  $instagram = htmlspecialchars($record['instagram'] ?? '', ENT_QUOTES, 'UTF-8');
+  $instagram_raw = $record['instagram'] ?? '';
+  $instagram = htmlspecialchars($instagram_raw, ENT_QUOTES, 'UTF-8');
   $salon_name = htmlspecialchars($record['salon_name'] ?? '', ENT_QUOTES, 'UTF-8');
   $address    = htmlspecialchars($record['address'] ?? '', ENT_QUOTES, 'UTF-8');
   $birthdate  = htmlspecialchars($record['birthdate'] ?? '', ENT_QUOTES, 'UTF-8');
@@ -86,25 +92,30 @@ foreach ($result as $record) {
   $employment_type = htmlspecialchars($record['employment_type_name'] ?? '未設定',ENT_QUOTES,'UTF-8');
   $concurrent = $record['concurrent_slots'];$concurrent_view = $concurrent ? "{$concurrent}枠" : "未設定";
 
+  $profile_image_html = '';
 
-
+  if (!empty($record['profile_image'])) {
+    $img = htmlspecialchars($record['profile_image'], ENT_QUOTES, 'UTF-8');
+    $profile_image_html = "
+      <img src='{$img}'
+          alt='プロフィール画像'
+          class='profile-img'>
+    ";
+  }
 
   $output .= "
     <article class='item'>
       <header class='item-head'>
-        <div class='item-title'>
-          <h2>サロン名：{$salon_name}</h2>
-        </div>
-
-        <div class='item-title'>
-          <h2>氏名：{$_SESSION['username']}</h2>
-          <p class='muted'>生年月日：{$birthdate}</p>
-        </div>
+      <div class='item-title'>
+       {$profile_image_html}
+        <h2>サロン名：{$salon_name}</h2>
+        <p class='muted'>氏名：" . htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') . "</p>
+        <p class='birth'>生年月日：{$birthdate}</p>
+      </div>
 
         <div class='item-actions'>
           <a class='btn ghost' href='edit.php?id={$id}'>編集</a>
-          <a class='btn danger' href='delete.php?id={$id}'>削除</a>
-          
+          <a class='btn danger js-delete' href='delete.php?id={$id}'>削除</a>
         </div>
       </header>
 
@@ -119,7 +130,10 @@ foreach ($result as $record) {
           </div>
 
           <div class='kv'><span>instagramアカウント名</span>
-            <p>" . ($instagram !== '' ? "<a href='{$instagram}' target='_blank' rel='noopener noreferrer'>{$instagram}</a>" : "<span class='muted'>未入力</span>") . "</p>
+            <p>" . (!empty($instagram_raw)
+              ? "<a href='https://www.instagram.com/{$instagram_raw}/' target='_blank' rel='noopener noreferrer'>@{$instagram}</a>"
+              : "<span class='muted'>未入力</span>"
+            ) . "</p>
           </div>
 
           <div class='kv'><span>年齢</span><p>{$age}歳</p></div>
@@ -140,7 +154,7 @@ foreach ($result as $record) {
           <div class='chip'><span>ギネス総売上</span><strong>{$total}万円</strong></div>
           <div class='chip'><span>ギネス技術売上</span><strong>{$tech}万円</strong></div>
           <div class='chip'><span>ギネス店販売上</span><strong>{$ret}万円</strong></div>
-          <div class='chip'><span>希望ギャランティ</span><strong>{$gua}万円</strong></div>
+          <div class='chip'><span>ギネス売上更新年月</span><strong>{$guinness_updated_view}</strong></div>
         </div>
 
         <div class='textblock'>
@@ -182,13 +196,14 @@ foreach ($result as $record) {
     <section class="card">
 
       <div class="head">
+        <div class="head-left">
         <h1 class="title">Discover new talent</h1>
         <p class="subtitle"><?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?> さんの登録一覧</p>
+      </div>
 
-        <div class="top-links">
-          <a class="btn" href="total_list.php">管理者のみ閲覧可能</a>
-          <a class="btn ghost" href="logout.php">Logout</a>
-        </div>
+      <div class="top-links">
+        <a class="btn ghost" href="logout.php">Logout</a>
+      </div>
       </div>
 
       <div class="list">
@@ -196,6 +211,21 @@ foreach ($result as $record) {
       </div>
     </section>
   </main>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <script>
+$(function(){
+
+  $('.js-delete').on('click', function(e){
+
+    if(!confirm('このプロフィールを削除します。よろしいですか？')){
+      e.preventDefault(); // キャンセルなら遷移を止める
+    }
+
+  });
+
+});
+</script>
 </body>
 </html>
 

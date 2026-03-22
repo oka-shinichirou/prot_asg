@@ -66,6 +66,7 @@ function is_checked($arr, $val){
   <header>
     <div class="wrap head">
       <h1>編集｜Discover new talent</h1>
+      <p class="subtitle"><?= h($_SESSION['username']) ?>さん</p>
     </div>
   </header>
 
@@ -76,19 +77,30 @@ function is_checked($arr, $val){
           <h2>編集フォーム</h2>
           <p class="hint">売上、ギャランティは「万円」で入力してください。</p>
         </div>
-        <div>
-          <div class="inline-row">
-            <p class="subtitle"><?= h($_SESSION['username']) ?>さん</p>
-            <a href="read.php" class="link-btn">登録一覧</a>
-          </div>
-        </div>
       </div>
 
-      <form action="update.php" method="POST">
+      <form action="update.php" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="id" value="<?= (int)$record['id'] ?>">
 
-        <div class="grid">
+        <?php
+        $img = !empty($record['profile_image']) ? $record['profile_image'] : '';?>
 
+        <div class="field">
+          <label>プロフィール写真</label>
+
+          <?php if ($img): ?>
+            <img src="<?= htmlspecialchars($img, ENT_QUOTES, 'UTF-8') ?>"class="profile-img"alt="profile">
+          <?php else: ?>
+            <div class="no-img">No Image</div>
+          <?php endif; ?>
+        </div>
+
+        <div class="file-upload">
+          <input type="file" name="profile_image" accept="image/jpeg,image/png,image/webp">
+          <input type="hidden" name="profile_image_current"value="<?= htmlspecialchars($img, ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+
+        <div class="grid">
           <!-- 1. サロン名 -->
           <div class="row">
             <label>1. サロン名 <span class="req">必須</span></label>
@@ -195,13 +207,13 @@ function is_checked($arr, $val){
 
           <!-- 出身専門学校 -->
           <div class="row">
-            <label>出身専門学校 又は高等科<span class="req">必須</span></label>
+            <label>8. 出身専門学校 又は高等科<span class="req">必須</span></label>
             <input type="text" name="school_name" value="<?= h($record['school_name']) ?>">
           </div>
 
           <!-- 美容師歴（開始年月） -->
           <div class="row">
-            <label>美容師歴（開始年月）<span class="req">必須</span></label>
+            <label>9. 美容師歴（開始年月）<span class="req">必須</span></label>
             <input type="month" name="debut_date"
             value="<?= !empty($record['debut_date']) ? h(substr($record['debut_date'], 0, 7)) : '' ?>">
             <p class="subnote">※ 美容師として働き始めた年月（例：2020年4月）</p>
@@ -211,7 +223,7 @@ function is_checked($arr, $val){
 
           <!-- 入社形態 -->
           <div class="row">
-            <label>現在勤務しているサロンへの入社形態 <span class="req">必須</span></label>
+            <label>10. 現在勤務しているサロンへの入社形態 <span class="req">必須</span></label>
             <select name="employment_type_id" required>
               <option value="" disabled>選択してください</option>
               <option value="1" <?= ((int)$record['employment_type_id']===1)?'selected':'' ?>>新卒入社</option>
@@ -221,7 +233,7 @@ function is_checked($arr, $val){
 
           <!-- 同時枠数 -->
           <div class="row">
-            <label>同時枠数<span class="req">必須</span></label>
+            <label>11. 同時枠数<span class="req">必須</span></label>
             <select name="concurrent_slots">
               <option value="" <?= empty($record['concurrent_slots'])?'selected':'' ?>>選択してください</option>
               <?php for($i=1;$i<=5;$i++): ?>
@@ -232,7 +244,7 @@ function is_checked($arr, $val){
 
           <!-- 売上 -->
           <div class="row">
-            <label>8. ギネス総売上（万円）<span class="req">必須</span></label>
+            <label>12. ギネス総売上（万円）<span class="req">必須</span></label>
             <div class="unit">
               <input type="number" name="total_sales" min="0" step="1" value="<?= h($record['total_sales']) ?>">
               <span>万円</span>
@@ -240,7 +252,7 @@ function is_checked($arr, $val){
           </div>
 
           <div class="row">
-            <label>9. ギネス技術売上（万円）<span class="req">必須</span></label>
+            <label>13. ギネス技術売上（万円）<span class="req">必須</span></label>
             <div class="unit">
               <input type="number" name="technical_sales" min="0" step="1" value="<?= h($record['technical_sales']) ?>">
               <span>万円</span>
@@ -248,7 +260,7 @@ function is_checked($arr, $val){
           </div>
 
           <div class="row">
-            <label>10. ギネス店販売上（万円）<span class="req">必須</span></label>
+            <label>14. ギネス店販売上（万円）<span class="req">必須</span></label>
             <div class="unit">
               <input type="number" name="retail_sales" min="0" step="1" value="<?= h($record['retail_sales']) ?>">
               <span>万円</span>
@@ -256,29 +268,30 @@ function is_checked($arr, $val){
           </div>
 
           <div class="row">
-            <label>11. ギャランティ金額（2時間講習想定）<span class="req">必須</span></label>
-            <div class="unit">
-              <input type="number" name="guarantee" min="0" step="1" value="<?= h($record['guarantee']) ?>">
-              <span>万円</span>
-            </div>
-            <p class="subnote">※ 2時間の講習・セミナーを想定した希望金額を入力してください</p>
+            <label>15. ギネス売上更新年月 <span class="req">必須</span></label>
+            <input
+              type="month"
+              name="guinness_updated_at"
+              required
+              value="<?= !empty($record['guinness_updated_at']) ? h(substr($record['guinness_updated_at'], 0, 7)) : '' ?>">
+            <p class="subnote">※ 例：2025年12月</p>
           </div>
 
           <!-- 強み -->
           <div class="row span2">
-            <label>12. 自身の強み / ウリ <span class="req">必須</span></label>
+            <label>16. 自身の強み / ウリ <span class="req">必須</span></label>
             <textarea name="strength" required><?= h($record['strength']) ?></textarea>
           </div>
 
           <!-- メッセージ -->
           <div class="row span2">
-            <label>13. 他の美容師に伝えられること <span class="req">必須</span></label>
+            <label>17. 他の美容師に伝えられること <span class="req">必須</span></label>
             <textarea name="message" required><?= h($record['message']) ?></textarea>
           </div>
 
           <!-- menu_items -->
           <div class="row span2">
-            <label>14. 対応できる項目（複数選択可） <span class="req">必須</span></label>
+            <label>18. 対応できる項目（複数選択可） <span class="req">必須</span></label>
             <div class="checks">
               <label class="check"><input type="checkbox" name="menu_items[]" value="1" <?= is_checked($menu_ids, 1) ?>> カット</label>
               <label class="check"><input type="checkbox" name="menu_items[]" value="2" <?= is_checked($menu_ids, 2) ?>> カラー</label>
@@ -297,7 +310,7 @@ function is_checked($arr, $val){
 
           <!-- manufacturers -->
           <div class="row span2">
-            <label>15. 取り扱いメーカー（複数選択可）</label>
+            <label>19. 取り扱いメーカー（複数選択可）</label>
             <div class="checks">
               <label class="check"><input type="checkbox" name="manufacturers[]" value="1" <?= is_checked($manufacturer_ids, 1) ?>> アリミノ</label>
               <label class="check"><input type="checkbox" name="manufacturers[]" value="2" <?= is_checked($manufacturer_ids, 2) ?>> b-ex</label>

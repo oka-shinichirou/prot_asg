@@ -17,6 +17,11 @@ check_session_id();
   <header>
     <div class="wrap head">
       <h1>登録｜Discover new talent</h1>
+      <div class="header-right">
+      <span class="username">
+        <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>さん
+      </span>
+    </div>
     </div>
   </header>
 
@@ -25,19 +30,19 @@ check_session_id();
       <div class="card-head">
         <div>
           <h2>登録フォーム</h2>
-          <p class="hint">売上、ギャランティは「万円」で入力してください。</p>
+          <p class="hint">売上は「万円」で入力してください。</p>
         </div>
         <div>
           <div class="inline-row">
             <p class="subtitle">
-              <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>さん
+              <a class="btn ghost logout-btn" href="logout.php">Logout</a>
             </p>
-            <a href="read.php" class="link-btn">登録一覧</a>
           </div>
         </div>
       </div>
 
-      <form action="create.php" method="POST">
+      <form action="create.php" method="POST" enctype="multipart/form-data">
+
         <div class="grid">
 
           <!-- 1. サロン名 -->
@@ -76,7 +81,7 @@ check_session_id();
           <!-- 5. Instagram -->
           <div class="row">
             <label>5. instagramアカウント名 <span class="req">必須</span></label>
-            <input type="text" name="instagram" placeholder="例）dalia_official_jp" required>
+            <input type="text" name="instagram" placeholder="※ @は入力不要です" required>
           </div>
 
           <!-- 6.生年月日 -->
@@ -96,22 +101,22 @@ check_session_id();
             </select>
           </div>  
 
-          <!-- 出身専門学校 -->
+          <!-- 8. 出身専門学校 -->
           <div class="row">
-            <label>出身専門学校 又は高等科<span class="req">必須</span></label>
+            <label>8. 出身専門学校 又は高等科<span class="req">必須</span></label>
             <input type="text" name="school_name" placeholder="例）DALIA美容専門学校">
           </div>
 
           <div class="row">
-          <label>美容師歴（開始年月）<span class="req">必須</span></label>
+          <label>9. 美容師歴（開始年月）<span class="req">必須</span></label>
             <input type="month" name="debut_date">
             <p class="subnote">※ 美容師として働き始めた年月（例：2020年4月）</p>
           </div>
 
 
-          <!-- 現在勤務しているサロンへの入社形態 -->
+          <!-- 9. 現在勤務しているサロンへの入社形態 -->
           <div class="row">
-            <label>現在勤務しているサロンへの入社形態 <span class="req">必須</span></label>
+            <label>10. 現在勤務しているサロンへの入社形態 <span class="req">必須</span></label>
             <select name="employment_type_id" required>
               <option value="" selected disabled>選択してください</option>
               <option value="1">新卒入社</option>
@@ -119,9 +124,9 @@ check_session_id();
             </select>
           </div>
 
-          <!-- 同時枠数 -->
+          <!-- 10. 同時枠数 -->
           <div class="row">
-            <label>同時枠数<span class="req">必須</span></label>
+            <label>11. 同時枠数<span class="req">必須</span></label>
           <select name="concurrent_slots">
             <option value="" selected>選択してください</option>
             <option value="1">1枠</option>
@@ -133,58 +138,55 @@ check_session_id();
           </div>
 
 
-          <!-- 8. 過去最高売上/万円 -->
+          <!-- 11. 過去最高売上/万円 -->
           <div class="row">
-            <label>8. ギネス総売上（万円）<span class="req">必須</span></label>
+            <label>12. ギネス総売上（万円）<span class="req">必須</span></label>
             <div class="unit">
               <input type="number" name="total_sales" placeholder="例）200" min="0" step="1">
               <span>万円</span>
             </div>
           </div>
 
-          <!-- 9. 過去最高技術売上/万円 -->
+          <!-- 12. 過去最高技術売上/万円 -->
           <div class="row">
-            <label>9. ギネス技術売上（万円）<span class="req">必須</span></label>
+            <label>13. ギネス技術売上（万円）<span class="req">必須</span></label>
             <div class="unit">
               <input type="number" name="technical_sales" placeholder="例）150" min="0" step="1">
               <span>万円</span>
             </div>
           </div>
 
-          <!-- 10. 過去最高店販売上/万円 -->
+          <!-- 13. 過去最高店販売上/万円 -->
           <div class="row">
-            <label>10. ギネス店販売上（万円）<span class="req">必須</span></label>
+            <label>14. ギネス店販売上（万円）<span class="req">必須</span></label>
             <div class="unit">
               <input type="number" name="retail_sales" placeholder="例）50" min="0" step="1">
               <span>万円</span>
             </div>
           </div>
 
-          <!-- 11. ギャランティ金額（2時間講習想定） -->
+          <!-- 14. ギネス売上更新年月 -->
           <div class="row">
-            <label>11. ギャランティ金額（2時間講習想定） <span class="req">必須</span></label>
-            <div class="unit">
-              <input type="number" name="guarantee" placeholder="例）3" min="0" step="1">
-              <span>万円</span>
-            </div>
-            <p class="subnote">※ 2時間の講習・セミナーを想定した希望金額を入力してください</p>
+            <label>15. ギネス売上更新年月 <span class="req">必須</span></label>
+            <input type="month" name="guinness_updated_at" required>
+            <p class="subnote">※ 例：2025年12月</p>
           </div>
 
-          <!-- 12. 自身の強み/ウリ -->
+          <!-- 15. 自身の強み/ウリ -->
           <div class="row span2">
-            <label>12. 自身の強み / ウリ <span class="req">必須</span></label>
+            <label>16. 自身の強み / ウリ <span class="req">必須</span></label>
             <textarea name="strength" placeholder="例）ショートの似合わせ、指名が増えるカウンセリング、ハイトーンカラー提案など" required></textarea>
           </div>
 
-          <!-- 13. 他の美容師に伝えられること -->
+          <!-- 16. 他の美容師に伝えられること -->
           <div class="row span2">
-            <label>13. 他の美容師に伝えられること <span class="req">必須</span></label>
+            <label>17. 他の美容師に伝えられること <span class="req">必須</span></label>
             <textarea name="message" placeholder="例）新規リピートを増やす会話、単価UPの提案方法、SNS集客のコツなど" required></textarea>
           </div>
 
-          <!-- 14.対応できる項目（複数選択） -->
+          <!-- 17.対応できる項目（複数選択） -->
           <div class="row span2">
-            <label>14. 対応できる項目（複数選択可） <span class="req">必須</span></label>
+            <label>18. 対応できる項目（複数選択可） <span class="req">必須</span></label>
 
             <div class="checks">
               <label class="check"><input type="checkbox" name="menu_items[]" value="1"> カット</label>
@@ -203,9 +205,9 @@ check_session_id();
             <p class="subnote">※ 複数選択できます（例：カット＋カラー＋集客）</p>
           </div>
 
-          <!-- 15. 取り扱いメーカー -->
+          <!-- 18. 取り扱いメーカー -->
           <div class="row span2">
-            <label>15. 取り扱いメーカー（複数選択可）</label>
+            <label>19. 取り扱いメーカー（複数選択可）</label>
 
             <div class="checks">
               <label class="check"><input type="checkbox" name="manufacturers[]" value="1"> アリミノ</label>
@@ -226,12 +228,17 @@ check_session_id();
             </div>
             <p class="subnote">※ 複数選択できます（例：ミルボン＋アリミノ＋b-ex）</p>
           </div>
-
+        
+        <div class="row span2">
+          <label>プロフィール写真</label>
+          <input type="file" name="profile_image" accept="image/*">
+          <p class="subnote">5MBまで。自動で圧縮（最大1200px）されます。</p>
+        </div>
 
         </div>
 
         <div class="actions">
-          <button type="reset" class="btn btn-ghost">クリア</button>
+          <button type="reset" class="btn btn ghost">クリア</button>
           <button type="submit" class="btn btn-primary">登録する</button>
         </div>
       </form>

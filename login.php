@@ -12,7 +12,7 @@
     <section class="card">
       <!-- ロゴ画像 -->
       <div class="logo-wrap">
-        <img src="./images/タイトル画像new.png" alt="Discover new talent" class="logo" />
+        <img src="images/title-logo.png" alt="Discover new talent" class="logo">
       </div>
 
       <h1 class="title">Login</h1>

@@ -87,7 +87,7 @@ input:focus{
   background: #ffffff;
   color: #000;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer;   
 }
 .btn:hover{
   opacity: 0.9;
