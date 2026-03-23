@@ -562,8 +562,8 @@ foreach ($result as $record) {
     </div>
 
     <div class="search-actions">
-      <button type="submit" class="btn">検索</button>
       <a href="total_list.php" class="btn ghost">クリア</a>
+      <button type="submit" class="btn">検索</button>
     </div>
   </div>
 </form>
